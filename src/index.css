@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #dde8f5;
+    color: #16233b;
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #16233b;
+    color: #ffffff;
+  }
+}
+
+/* Crisp light-navy scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1d1e6;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9bb3d1;
+}
+
+.bubble-float {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+}
+
+.bubble-float:hover {
+  transform: scale(1.08);
+}
+
+/* Crisp one-shot entrance animations for floating login & hero content */
+@keyframes fadeUpClean {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUpClean 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-up-delay {
+  animation: fadeUpClean 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.animate-modal-pop {
+  animation: modalPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Clearly visible, silky continuous cinematic drift for HD background & hero artwork */
+@keyframes kenBurnsSlow {
+  0% {
+    transform: translate3d(-1.5%, 0.5%, 0) scale(1.06);
+  }
+  50% {
+    transform: translate3d(1.8%, -1.4%, 0) scale(1.13);
+  }
+  100% {
+    transform: translate3d(-0.8%, -0.6%, 0) scale(1.08);
+  }
+}
+
+/* Soft moving diagonal light shimmer across hero surfaces */
+@keyframes lightSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 0.12;
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+/* Smooth ambient glowing orb drift (light-navy / sky tint) */
+@keyframes orbDriftA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -18px, 0) scale(1.12);
+  }
+}
+
+@keyframes orbDriftB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 16px, 0) scale(1.08);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 11s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-ken-burns-banner {
+  animation: kenBurnsSlow 9.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-light-sweep {
+  animation: lightSweep 7.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-orb-a {
+  animation: orbDriftA 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-orb-b {
+  animation: orbDriftB 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns,
+  .animate-ken-burns-banner,
+  .animate-light-sweep,
+  .animate-orb-a,
+  .animate-orb-b {
+    animation: none;
+  }
+}

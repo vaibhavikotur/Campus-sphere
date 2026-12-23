@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampuSphere — BMSIT&M Peer Learning & Resource Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0B0B0C',
+            surface: '#141416',
+            card: '#1B1B1E',
+            cardHover: '#222226',
+            borderSubtle: '#26262A',
+            limeAccent: '#D8F366',
+            limeMuted: '#2A3018',
+            coralSoft: '#F27D72',
+            amberSoft: '#F3C156',
+            emeraldSoft: '#6EE7B7',
+            indigoSoft: '#818CF8',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0B0B0C;
+      color: #F4F4F6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0B0C; }
+    ::-webkit-scrollbar-thumb { background: #26262A; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
+    .grad-indigo { background: linear-gradient(145deg, rgba(67, 56, 202, 0.38) 0%, rgba(27, 27, 30, 0.95) 85%); }
+    .grad-olive { background: linear-gradient(145deg, rgba(132, 148, 52, 0.35) 0%, rgba(27, 27, 30, 0.95) 85%); }
+    .grad-crimson { background: linear-gradient(145deg, rgba(190, 62, 75, 0.38) 0%, rgba(27, 27, 30, 0.95) 85%); }
+    .grad-emerald { background: linear-gradient(145deg, rgba(52, 148, 72, 0.38) 0%, rgba(27, 27, 30, 0.95) 85%); }
+    .bubble-float { transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .bubble-float:hover { transform: scale(1.1); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row selection:bg-limeAccent selection:text-black">
+
+  <!-- ==================== INSTITUTIONAL LOGIN GATE OVERLAY ==================== -->
+  <div id="authModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="bg-surface border border-borderSubtle rounded-3xl max-w-md w-full p-7 shadow-2xl">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-limeAccent text-black font-display font-extrabold flex items-center justify-center text-lg tracking-tighter">//</div>
+          <div>
+            <h2 class="font-display font-bold text-lg text-white">CampuSphere Access</h2>
+            <p class="text-xs text-zinc-400">BMSIT&M · VTU Institutional Verification</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleAuthModal(false)" class="text-zinc-500 hover:text-white text-sm">✕</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleInstitutionalLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Full Name</label>
+          <input id="loginName" type="text" required value="Sachi Shetty"
+            class="w-full bg-card border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-limeAccent" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1.5">VTU USN</label>
+            <input id="loginUsn" type="text" required value="1TD25CS253" placeholder="1TD25CS253"
+              class="w-full bg-card border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white uppercase focus:outline-none focus:border-limeAccent" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1.5">Branch & Sem</label>
+            <select id="loginBranch" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-limeAccent">
+              <option value="CSE · 3rd Sem">CSE · 3rd Sem</option>
+              <option value="ISE · 5th Sem">ISE · 5th Sem</option>
+              <option value="AIML · 3rd Sem">AIML · 3rd Sem</option>
+              <option value="ECE · 5th Sem">ECE · 5th Sem</option>
+              <option value="CSE · 7th Sem (Senior)">CSE · 7th Sem (Senior)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Institutional Email ID</label>
+          <input id="loginEmail" type="email" required value="1td25cs253@bmsit.in" placeholder="usn@bmsit.in"
+            class="w-full bg-card border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-limeAccent" />
+          <p id="authError" class="text-xs text-coralSoft mt-1 hidden">Only verified @bmsit.in or @vtu.ac.in IDs are permitted.</p>
+        </div>
+        <button type="submit" class="w-full bg-limeAccent hover:bg-[#c8e452] text-black font-semibold py-2.5 rounded-xl text-sm transition">
+          Verify USN & Enter Portal
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DYNAMIC ACTION MODAL -->
+  <div id="actionModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div id="actionModalBody" class="bg-surface border border-borderSubtle rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-card border border-limeAccent/50 text-white px-4 py-2.5 rounded-full text-xs font-medium shadow-xl flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300">
+    <span id="toastDot" class="w-2 h-2 rounded-full bg-limeAccent"></span>
+    <span id="toastMsg">Action completed</span>
+  </div>
+
+  <!-- ==================== LEFT SLIM NAVIGATION RAIL ==================== -->
+  <aside class="w-full lg:w-[76px] bg-obsidian border-b lg:border-b-0 lg:border-r border-borderSubtle flex lg:flex-col items-center justify-between px-4 py-3 lg:py-6 shrink-0 z-30">
+    <button type="button" onclick="switchTab('overview')" class="w-10 h-10 rounded-xl flex items-center justify-center text-limeAccent font-display font-extrabold text-xl tracking-tighter hover:bg-card transition" title="CampuSphere Home">
+      //
+    </button>
+
+    <nav class="flex lg:flex-col items-center gap-2 sm:gap-2.5">
+      <!-- 1. Overview -->
+      <button type="button" onclick="switchTab('overview')" data-nav="overview" class="nav-btn w-10 h-10 rounded-2xl flex items-center justify-center bg-limeMuted text-limeAccent transition" title="Campus Overview">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+
+      <!-- 2. Mentors & Group Sessions -->
+      <button type="button" onclick="switchTab('mentors')" data-nav="mentors" class="nav-btn relative w-10 h-10 rounded-2xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-card transition" title="Verified Mentors & Group Sessions">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="absolute -top-1 -right-1 bg-limeAccent text-black text-[10px] font-bold px-1.5 rounded-full">6</span>
+      </button>
+
+      <!-- 3. Resource Hub -->
+      <button type="button" onclick="switchTab('resources')" data-nav="resources" class="nav-btn relative w-10 h-10 rounded-2xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-card transition" title="Resource Hub (Borrow / Rent / Sell / Donate)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span id="navResourceBadge" class="absolute -top-1 -right-1 bg-limeAccent text-black text-[10px] font-bold px-1.5 rounded-full">8</span>
+      </button>
+
+      <!-- 4. Campus Wiki -->
+      <button type="button" onclick="switchTab('wiki')" data-nav="wiki" class="nav-btn relative w-10 h-10 rounded-2xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-card transition" title="Campus Wiki & Resolved Q&A">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span class="absolute -top-1 -right-1 bg-limeAccent text-black text-[10px] font-bold px-1.5 rounded-full">10</span>
+      </button>
+
+      <!-- 5. Campus News & Announcements (NEW SECTION) -->
+      <button type="button" onclick="switchTab('news')" data-nav="news" class="nav-btn relative w-10 h-10 rounded-2xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-card transition" title="Campus News, Kalarava Fest & AICTE Point Events">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1m2 13a2 2 0 0 1-2-2V7m2 13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+        <span id="navNewsBadge" class="absolute -top-1 -right-1 bg-amberSoft text-black text-[10px] font-bold px-1.5 rounded-full">6</span>
+      </button>
+
+      <!-- 6. Mentor Rewards -->
+      <button type="button" onclick="switchTab('rewards')" data-nav="rewards" class="nav-btn w-10 h-10 rounded-2xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-card transition" title="Mentor Rewards & Recognition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+      </button>
+
+      <!-- 7. Personal Assessment -->
+      <button type="button" onclick="switchTab('personal')" data-nav="personal" class="nav-btn w-10 h-10 rounded-2xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-card transition" title="Personal Assessment & Progress">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </button>
+    </nav>
+
+    <button type="button" onclick="toggleAuthModal(true)" id="userInitialsBtn" class="w-10 h-10 rounded-full bg-limeAccent text-black font-display font-bold text-xs flex items-center justify-center hover:scale-105 transition" title="Verified BMSIT&M Student Profile">
+      SS
+    </button>
+  </aside>
+
+  <!-- ==================== CENTER MAIN WORKSPACE ==================== -->
+  <main class="flex-1 px-4 sm:px-7 py-5 overflow-y-auto">
+    <!-- Top Search & Live Status Bar -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div class="relative flex-1 max-w-md">
+        <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="globalSearch" oninput="handleGlobalSearch(this.value)" type="text" placeholder="Search mentors, calculators, Kalarava, AICTE events..."
+          class="w-full bg-surface border border-borderSubtle rounded-full pl-10 pr-4 py-2 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-limeAccent transition" />
+      </div>
+
+      <div class="flex items-center gap-3 self-end sm:self-auto">
+        <span class="inline-flex items-center gap-1.5 text-xs text-zinc-300 bg-surface border border-borderSubtle px-3 py-1.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-limeAccent animate-pulse"></span>
+          <span id="verifiedBadgeText">Verified · 1TD25CS253</span>
+        </span>
+        <button type="button" onclick="openCreateModal()" class="text-xs bg-surface hover:bg-card border border-borderSubtle text-zinc-200 px-3 py-1.5 rounded-full transition">
+          + Quick Action
+        </button>
+      </div>
+    </header>
+
+    <!-- Page Title & Branch Filter -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <div>
+        <h1 id="pageTitle" class="font-display font-bold text-2xl sm:text-3xl text-white tracking-tight">CampuSphere</h1>
+        <p id="pageSubtitle" class="text-[11px] uppercase tracking-widest text-zinc-500 mt-1">BMSIT&M PEER ECOSYSTEM · LIVE MONITORING</p>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <select id="branchFilter" onchange="applyBranchFilter(this.value)" class="bg-surface border border-borderSubtle text-xs text-zinc-200 rounded-full px-4 py-2 focus:outline-none focus:border-limeAccent cursor-pointer">
+          <option value="ALL">All branches (CSE, ISE, AIML, ECE)</option>
+          <option value="CSE">Computer Science (CSE)</option>
+          <option value="ISE">Information Science (ISE)</option>
+          <option value="AIML">AI & Machine Learning (AIML)</option>
+          <option value="ECE">Electronics & Comm. (ECE)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1: CAMPUS OVERVIEW ==================== -->
+    <section id="view-overview" class="space-y-5">
+      <!-- Top 3 Summary Pillar Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div onclick="switchTab('resources')" class="bg-surface hover:bg-card/80 border border-borderSubtle rounded-3xl p-5 cursor-pointer transition">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-limeAccent">Active Resources</span>
+            <span class="text-xs text-zinc-400">↗</span>
+          </div>
+          <div class="font-display font-bold text-2xl text-white mb-2"><span id="overviewResCount">8</span> Listed Now</div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-card border border-borderSubtle text-zinc-300">Borrow</span>
+            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-card border border-borderSubtle text-zinc-300">Rent</span>
+            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-card border border-borderSubtle text-zinc-300">Sell</span>
+            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-card border border-borderSubtle text-zinc-300">Donate</span>
+          </div>
+        </div>
+
+        <div onclick="switchTab('mentors')" class="bg-surface hover:bg-card/80 border border-borderSubtle rounded-3xl p-5 cursor-pointer transition">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigoSoft">Verified Mentors</span>
+            <span class="text-xs text-zinc-400">↗</span>
+          </div>
+          <div class="font-display font-bold text-2xl text-white mb-2">26 Seniors Online</div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-card border border-borderSubtle text-zinc-300">Rohan K (CSE)</span>
+            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-card border border-borderSubtle text-zinc-300">Ananya D (AIML)</span>
+          </div>
+        </div>
+
+        <div onclick="switchTab('news')" class="bg-surface hover:bg-card/80 border border-borderSubtle rounded-3xl p-5 cursor-pointer transition">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-amberSoft">Campus News & Events</span>
+            <span class="text-xs text-zinc-400">↗</span>
+          </div>
+          <div class="font-display font-bold text-2xl text-white mb-2">Kalarava 2026 Live</div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-card border border-borderSubtle text-limeAccent">+20 AICTE Pts</span>
+            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-card border border-borderSubtle text-zinc-300">OS Code Club</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORGANIZED MULTI-SECTOR ANALYTICS CONTAINER -->
+      <div class="bg-surface border border-borderSubtle rounded-3xl p-5 sm:p-6">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+          <!-- Left: Structured Sector-by-Month Bubble Matrix -->
+          <div class="xl:col-span-8 flex flex-col justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="font-display font-semibold text-base text-white">Campus circulation outlook (6-Month Forecast)</h2>
+                <p class="text-xs text-zinc-400">Color = Sector · Larger bubble = Higher projected student demand</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 bg-card border border-borderSubtle px-3 py-1.5 rounded-full text-[11px]">
+                <span class="flex items-center gap-1.5 text-zinc-200"><span class="w-2.5 h-2.5 rounded-full bg-limeAccent"></span>Resource Hub</span>
+                <span class="flex items-center gap-1.5 text-zinc-200"><span class="w-2.5 h-2.5 rounded-full bg-indigoSoft"></span>Mentorship</span>
+                <span class="flex items-center gap-1.5 text-zinc-200"><span class="w-2.5 h-2.5 rounded-full bg-emeraldSoft"></span>Campus Wiki</span>
+              </div>
+            </div>
+
+            <div class="bg-card/50 border border-borderSubtle rounded-2xl p-3 sm:p-4 overflow-x-auto">
+              <div class="min-w-[500px]">
+                <div class="grid grid-cols-7 items-center text-center pb-3 border-b border-borderSubtle/80 text-[11px] font-semibold text-zinc-400">
+                  <div class="text-left pl-1 text-zinc-500 uppercase tracking-wider text-[10px]">Sector</div>
+                  <div class="text-white">Nov <span class="block text-[9px] font-normal text-limeAccent">Now</span></div>
+                  <div>Dec <span class="block text-[9px] font-normal text-zinc-500">Exams</span></div>
+                  <div>Jan <span class="block text-[9px] font-normal text-zinc-500">Sem Start</span></div>
+                  <div>Feb <span class="block text-[9px] font-normal text-zinc-500">Labs</span></div>
+                  <div>Mar <span class="block text-[9px] font-normal text-zinc-500">Projects</span></div>
+                  <div>Apr <span class="block text-[9px] font-normal text-zinc-500">Placements</span></div>
+                </div>
+
+                <!-- ROW 1: RESOURCE HUB -->
+                <div class="grid grid-cols-7 items-center py-3.5 border-b border-borderSubtle/50">
+                  <div class="pr-2">
+                    <div class="text-xs font-bold text-limeAccent">Resource Hub</div>
+                    <div class="text-[10px] text-zinc-500">Books & Kits</div>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('resources')" class="bubble-float w-7 h-7 rounded-full bg-limeAccent/85 text-black font-bold text-[10px] flex items-center justify-center">14</button>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('resources')" class="bubble-float w-10 h-10 rounded-full bg-limeAccent text-black font-bold text-[11px] flex items-center justify-center">42</button>
+                    <span class="text-[9px] text-zinc-400 mt-1">Calcs</span>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('resources')" class="bubble-float w-14 h-14 rounded-full bg-limeAccent text-black font-display font-extrabold text-xs flex flex-col items-center justify-center ring-2 ring-white/40 shadow-[0_0_20px_rgba(216,243,102,0.35)]">
+                      <span>128</span>
+                      <span class="text-[8px] font-bold uppercase">Peak</span>
+                    </button>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('resources')" class="bubble-float w-9 h-9 rounded-full bg-limeAccent/90 text-black font-bold text-[10px] flex items-center justify-center">28</button>
+                    <span class="text-[9px] text-zinc-400 mt-1">Drafters</span>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('resources')" class="bubble-float w-11 h-11 rounded-full bg-limeAccent text-black font-bold text-[11px] flex items-center justify-center">52</button>
+                    <span class="text-[9px] text-zinc-400 mt-1">IoT Kits</span>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('resources')" class="bubble-float w-8 h-8 rounded-full bg-limeAccent/85 text-black font-bold text-[10px] flex items-center justify-center">22</button>
+                  </div>
+                </div>
+
+                <!-- ROW 2: MENTORSHIP -->
+                <div class="grid grid-cols-7 items-center py-3.5 border-b border-borderSubtle/50">
+                  <div class="pr-2">
+                    <div class="text-xs font-bold text-indigoSoft">Mentorship</div>
+                    <div class="text-[10px] text-zinc-500">1:1 & Groups</div>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('mentors')" class="bubble-float w-7 h-7 rounded-full bg-indigoSoft/85 text-black font-bold text-[10px] flex items-center justify-center">12</button>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('mentors')" class="bubble-float w-9 h-9 rounded-full bg-indigoSoft text-black font-bold text-[10px] flex items-center justify-center">26</button>
+                    <span class="text-[9px] text-zinc-400 mt-1">Viva</span>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('mentors')" class="bubble-float w-8 h-8 rounded-full bg-indigoSoft/90 text-black font-bold text-[10px] flex items-center justify-center">19</button>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('mentors')" class="bubble-float w-11 h-11 rounded-full bg-indigoSoft text-black font-bold text-[11px] flex items-center justify-center">54</button>
+                    <span class="text-[9px] text-zinc-400 mt-1">DSA</span>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('mentors')" class="bubble-float w-12 h-12 rounded-full bg-indigoSoft text-black font-display font-extrabold text-xs flex flex-col items-center justify-center ring-2 ring-white/40 shadow-[0_0_18px_rgba(129,140,248,0.35)]">
+                      <span>68</span>
+                      <span class="text-[8px] font-bold uppercase">High</span>
+                    </button>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('mentors')" class="bubble-float w-11 h-11 rounded-full bg-indigoSoft text-black font-bold text-[11px] flex items-center justify-center">49</button>
+                    <span class="text-[9px] text-zinc-400 mt-1">Mocks</span>
+                  </div>
+                </div>
+
+                <!-- ROW 3: CAMPUS WIKI -->
+                <div class="grid grid-cols-7 items-center pt-3.5">
+                  <div class="pr-2">
+                    <div class="text-xs font-bold text-emeraldSoft">Campus Wiki</div>
+                    <div class="text-[10px] text-zinc-500">Guides & Q&A</div>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('wiki')" class="bubble-float w-7 h-7 rounded-full bg-emeraldSoft/85 text-black font-bold text-[10px] flex items-center justify-center">14</button>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('wiki')" class="bubble-float w-11 h-11 rounded-full bg-emeraldSoft text-black font-bold text-[11px] flex items-center justify-center ring-2 ring-white/30">45</button>
+                    <span class="text-[9px] text-zinc-400 mt-1">PYQs</span>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('wiki')" class="bubble-float w-10 h-10 rounded-full bg-emeraldSoft/90 text-black font-bold text-[10px] flex items-center justify-center">35</button>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('wiki')" class="bubble-float w-8 h-8 rounded-full bg-emeraldSoft/85 text-black font-bold text-[10px] flex items-center justify-center">21</button>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('wiki')" class="bubble-float w-10 h-10 rounded-full bg-emeraldSoft/90 text-black font-bold text-[10px] flex items-center justify-center">31</button>
+                  </div>
+                  <div class="flex flex-col items-center justify-center">
+                    <button type="button" onclick="switchTab('wiki')" class="bubble-float w-9 h-9 rounded-full bg-emeraldSoft/90 text-black font-bold text-[10px] flex items-center justify-center">27</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-[11px] text-zinc-400 px-1">
+              <span>Bubble size scale:</span>
+              <div class="flex items-center gap-4">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-zinc-500"></span>Low (10–25)</span>
+                <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-zinc-400"></span>Moderate (26–50)</span>
+                <span class="flex items-center gap-1.5 text-white font-medium"><span class="w-4 h-4 rounded-full bg-white/90 ring-2 ring-limeAccent"></span>High Demand (50+)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Pill-Bar Card: Weekly Peer Activity -->
+          <div class="xl:col-span-4 bg-card/80 border border-borderSubtle rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="font-display font-semibold text-sm text-white">Weekly peer activity</h3>
+                <button type="button" onclick="switchTab('wiki')" class="w-7 h-7 rounded-full bg-surface border border-borderSubtle flex items-center justify-center text-zinc-400 hover:text-limeAccent text-xs">↗</button>
+              </div>
+              <p class="text-[11px] text-zinc-500 mb-6">From 07 Oct – 24 Nov · Verified Q&A & Sessions</p>
+
+              <div class="grid grid-cols-7 gap-2 items-end h-36 px-1">
+                <div class="flex flex-col items-center gap-2"><div class="w-3.5 h-8 rounded-full bg-limeAccent"></div><span class="text-[10px] text-zinc-500 text-center leading-tight">13<br>Oct</span></div>
+                <div class="flex flex-col items-center gap-2"><div class="w-3.5 h-3 rounded-full bg-zinc-700"></div><span class="text-[10px] text-zinc-500 text-center leading-tight">20<br>Oct</span></div>
+                <div class="flex flex-col items-center gap-2"><div class="w-3.5 h-3 rounded-full bg-zinc-700"></div><span class="text-[10px] text-zinc-500 text-center leading-tight">27<br>Oct</span></div>
+                <div class="flex flex-col items-center gap-2"><div class="w-3.5 h-3 rounded-full bg-zinc-700"></div><span class="text-[10px] text-zinc-500 text-center leading-tight">03<br>Nov</span></div>
+                <div class="flex flex-col items-center gap-2"><div class="w-3.5 h-16 rounded-full bg-zinc-600"></div><span class="text-[10px] text-zinc-500 text-center leading-tight">10<br>Nov</span></div>
+                <div class="flex flex-col items-center gap-2">
+                  <div class="w-3.5 h-28 rounded-full bg-zinc-600 flex flex-col justify-end overflow-hidden"><div class="w-full h-3 bg-limeAccent rounded-full"></div></div>
+                  <span class="text-[10px] text-zinc-500 text-center leading-tight">17<br>Nov</span>
+                </div>
+                <div class="flex flex-col items-center gap-2"><div class="w-3.5 h-24 rounded-full bg-zinc-600"></div><span class="text-[10px] text-zinc-300 font-semibold text-center leading-tight">24<br>Nov</span></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mt-6 pt-4 border-t border-borderSubtle">
+              <div class="flex items-center gap-2.5">
+                <div class="w-6 h-4 rounded-md bg-zinc-600"></div>
+                <div><div class="text-[11px] text-zinc-400">Questions</div><div class="font-display font-bold text-base text-white">30</div></div>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <div class="w-6 h-4 rounded-md bg-limeAccent"></div>
+                <div><div class="text-[11px] text-zinc-400">Wiki Guides</div><div class="font-display font-bold text-base text-white">14</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom 4 Gradient Metric Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div onclick="switchTab('mentors')" class="grad-indigo border border-borderSubtle hover:border-indigo-400/50 rounded-3xl p-5 cursor-pointer transition group">
+          <div class="w-9 h-9 rounded-full bg-black/50 flex items-center justify-center text-indigo-300 mb-6 group-hover:scale-110 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          </div>
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-300">VERIFIED MENTORS</div>
+          <div class="flex items-baseline justify-between mt-2">
+            <span class="font-display font-bold text-3xl text-white">26</span>
+            <span class="text-xs text-amberSoft font-medium">10 slots open</span>
+          </div>
+        </div>
+
+        <div onclick="switchTab('resources')" class="grad-olive border border-borderSubtle hover:border-limeAccent/50 rounded-3xl p-5 cursor-pointer transition group">
+          <div class="w-9 h-9 rounded-full bg-black/50 flex items-center justify-center text-limeAccent mb-6 group-hover:scale-110 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </div>
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-300">ACTIVE RESOURCES</div>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="resourceCountMetric" class="font-display font-bold text-3xl text-white">8</span>
+            <span class="text-xs text-limeAccent font-medium">₹4,850 saved</span>
+          </div>
+        </div>
+
+        <div onclick="switchTab('news')" class="grad-crimson border border-borderSubtle hover:border-coralSoft/50 rounded-3xl p-5 cursor-pointer transition group">
+          <div class="w-9 h-9 rounded-full bg-black/50 flex items-center justify-center text-coralSoft mb-6 group-hover:scale-110 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1m2 13a2 2 0 0 1-2-2V7m2 13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/></svg>
+          </div>
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-300">AICTE POINT EVENTS</div>
+          <div class="flex items-baseline justify-between mt-2">
+            <span class="font-display font-bold text-3xl text-white">6</span>
+            <span class="text-xs text-coralSoft font-medium">Up to +45 pts</span>
+          </div>
+        </div>
+
+        <div onclick="switchTab('wiki')" class="grad-emerald border border-borderSubtle hover:border-emerald-400/50 rounded-3xl p-5 cursor-pointer transition group">
+          <div class="w-9 h-9 rounded-full bg-black/50 flex items-center justify-center text-emeraldSoft mb-6 group-hover:scale-110 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-300">WIKI RESOLUTION</div>
+          <div class="flex items-baseline justify-between mt-2">
+            <span class="font-display font-bold text-3xl text-white">92%</span>
+            <span class="text-xs text-emeraldSoft font-medium">of 272 Q&As</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Quick-Access Strip -->
+      <div class="bg-surface border border-borderSubtle rounded-3xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="font-display font-semibold text-base text-white">Upcoming Group Mentorship & Top Seniors</h3>
+            <p class="text-xs text-zinc-500">One-to-many placement & VTU lab guidance sessions</p>
+          </div>
+          <button type="button" onclick="switchTab('mentors')" class="text-xs text-limeAccent hover:underline">View all mentors →</button>
+        </div>
+        <div id="overviewMentorPreview" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: MENTORS ==================== -->
+    <section id="view-mentors" class="hidden space-y-6">
+      <div class="bg-surface border border-borderSubtle rounded-3xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input id="searchSubjectInput" oninput="renderMentors()" type="text" placeholder="🔍 Search subject (e.g., DSA, OS, Python, VLSI)..."
+          class="w-full bg-card border border-borderSubtle rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-limeAccent" />
+        <input id="searchMentorInput" oninput="renderMentors()" type="text" placeholder="🎓 Search mentor by name or branch..."
+          class="w-full bg-card border border-borderSubtle rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-limeAccent" />
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-limeAccent"></span>
+            <h2 class="font-display font-bold text-base text-white">Recommended Mentors (Matched to CSE · 3rd Sem)</h2>
+          </div>
+          <span class="text-[11px] text-zinc-400">Highest rated in your subjects</span>
+        </div>
+        <div id="recommendedMentorsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <div class="bg-surface border border-borderSubtle rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-full bg-limeMuted text-limeAccent font-semibold">Live Cohorts</span>
+            <h2 class="font-display font-bold text-lg text-white mt-2">Active Workshops & Study Group Sessions</h2>
+            <p class="text-xs text-zinc-400">Join a senior-led group workshop or peer study group session.</p>
+          </div>
+          <button type="button" onclick="openCreateGroupModal()" class="bg-limeAccent text-black font-semibold text-xs px-4 py-2.5 rounded-full hover:bg-[#c8e452] transition shrink-0">
+            + Host Study Group / Workshop
+          </button>
+        </div>
+        <div id="groupSessionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <div>
+        <h2 class="font-display font-bold text-base text-white mb-3">All Verified Senior Mentors</h2>
+        <div id="mentorsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESOURCE HUB (BORROW | RENT | SELL | DONATE) ==================== -->
+    <section id="view-resources" class="hidden space-y-6">
+      <div class="bg-surface border border-borderSubtle rounded-3xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <input id="resourceSearchInput" oninput="renderResources()" type="text" placeholder="🔍 Search across Borrow, Rent, Sell & Donate items..."
+            class="flex-1 bg-card border border-borderSubtle rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-limeAccent" />
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openAddResourceModal('Borrow')" class="bg-limeAccent text-black font-semibold text-xs px-4 py-2.5 rounded-xl hover:bg-[#c8e452] transition">
+              + List Item
+            </button>
+            <button type="button" onclick="openRequestNeedModal()" class="bg-card hover:bg-cardHover border border-amberSoft/50 text-amberSoft font-semibold text-xs px-4 py-2.5 rounded-xl transition">
+              🙋 Request Need
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" onclick="filterResources('ALL')" data-res-tab="ALL" class="res-filter-btn bg-limeAccent text-black font-semibold text-xs px-3.5 py-1.5 rounded-full">All Sections</button>
+          <button type="button" onclick="filterResources('Borrow')" data-res-tab="Borrow" class="res-filter-btn bg-card text-zinc-300 hover:text-white text-xs px-3.5 py-1.5 rounded-full">Borrow</button>
+          <button type="button" onclick="filterResources('Rent')" data-res-tab="Rent" class="res-filter-btn bg-card text-zinc-300 hover:text-white text-xs px-3.5 py-1.5 rounded-full">Rent</button>
+          <button type="button" onclick="filterResources('Sell')" data-res-tab="Sell" class="res-filter-btn bg-card text-zinc-300 hover:text-white text-xs px-3.5 py-1.5 rounded-full">Sell</button>
+          <button type="button" onclick="filterResources('Donate')" data-res-tab="Donate" class="res-filter-btn bg-card text-zinc-300 hover:text-white text-xs px-3.5 py-1.5 rounded-full">Donate</button>
+        </div>
+      </div>
+
+      <div id="resourceSectionsContainer" class="space-y-6"></div>
+
+      <div class="bg-surface border border-borderSubtle rounded-3xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-display font-bold text-sm text-amberSoft">🙋 Open Student Resource Needs (Can you lend or sell these?)</h3>
+          <span class="text-[11px] text-zinc-400">Fulfilling a need earns +8 points</span>
+        </div>
+        <div id="studentNeedsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: CAMPUS WIKI ==================== -->
+    <section id="view-wiki" class="hidden space-y-5">
+      <div class="bg-surface border border-borderSubtle rounded-3xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <input id="wikiSearchInput" oninput="renderWiki()" type="text" placeholder="🔍 Search Campus Wiki (most liked answers prioritized automatically)..."
+            class="flex-1 bg-card border border-borderSubtle rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-limeAccent" />
+          <select id="wikiLocationFilter" onchange="renderWiki()" class="bg-card border border-borderSubtle rounded-xl px-3.5 py-2.5 text-xs text-zinc-200 focus:outline-none focus:border-limeAccent">
+            <option value="ALL">📍 All Campus Locations</option>
+            <option value="Main Block">📍 Main Academic Block</option>
+            <option value="Lab Block">📍 CSE / Electronics Lab Block</option>
+            <option value="Library">📍 Central Library</option>
+            <option value="Hostel">📍 Yelahanka Hostel / PG</option>
+          </select>
+          <button type="button" onclick="openAskQuestionModal()" class="bg-limeAccent text-black font-semibold text-xs px-4 py-2.5 rounded-xl hover:bg-[#c8e452] transition shrink-0">
+            + Question
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="sortWiki('likes')" class="wiki-sort-btn bg-limeAccent text-black font-semibold text-xs px-3.5 py-1.5 rounded-full">Most Liked (Default)</button>
+            <button type="button" onclick="sortWiki('relevance')" class="wiki-sort-btn bg-card text-zinc-300 hover:text-white text-xs px-3.5 py-1.5 rounded-full">Top Relevance</button>
+            <button type="button" onclick="sortWiki('guides')" class="wiki-sort-btn bg-card text-zinc-300 hover:text-white text-xs px-3.5 py-1.5 rounded-full">Permanent Guides</button>
+          </div>
+          <span class="text-[11px] text-zinc-400">🛡️ Auto-moderation active: inappropriate language is censored & deducts <strong class="text-coralSoft">-5 pts</strong></span>
+        </div>
+      </div>
+
+      <div id="wikiList" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 5: CAMPUS NEWS & ANNOUNCEMENTS (NEW SECTION) ==================== -->
+    <section id="view-news" class="hidden space-y-6">
+      <!-- Featured Main Campus News Spotlight (Kalarava Fest & VTU AICTE Activity Points) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 grad-olive border border-limeAccent/40 rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full bg-limeAccent text-black font-bold text-[10px] uppercase tracking-wider">🔥 Main Campus Spotlight</span>
+              <span class="px-2.5 py-1 rounded-full bg-black/50 border border-borderSubtle text-zinc-200 text-[10px]">Main Quadrangle & Auditorium</span>
+            </div>
+            <h2 class="font-display font-extrabold text-xl sm:text-2xl text-white">Kalarava 2026 — BMSIT&M Annual Cultural & Tech Extravaganza</h2>
+            <p class="text-xs text-zinc-200 leading-relaxed mt-2">
+              Registrations are now open for inter-departmental music, dance, street play, UI/UX designathon, and hackathon tracks. Student volunteers & event coordinators earn verified VTU AICTE Activity Points.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 mt-5 pt-4 border-t border-white/10">
+            <div class="text-xs text-zinc-300">📅 <strong class="text-white">Dec 11 – Dec 13, 2026</strong> · Volunteer Quota: <span class="text-limeAccent font-semibold">+15 AICTE Pts</span></div>
+            <button type="button" onclick="saveNewsReminder('Kalarava 2026 Fest & Volunteer Auditions', 'Thu, 11 Dec · 9:30 AM')" class="bg-limeAccent hover:bg-[#c8e452] text-black font-semibold text-xs px-4 py-2 rounded-full transition">
+              + Add to Reminders
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 grad-indigo border border-indigo-400/40 rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full bg-indigo-950 border border-indigo-400/40 text-indigoSoft font-bold text-[10px] uppercase tracking-wider">🎓 VTU AICTE Points Tracker</span>
+              <span class="text-xs font-bold text-limeAccent">100 Pts Mandatory</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Rural Digital Literacy & Campus Sustainability Drive</h3>
+            <p class="text-xs text-zinc-200 leading-relaxed mt-2">
+              Organized by BMSIT&M NSS & Dept. of CSE in Yelahanka govt. schools. Complete 2 weekend modules to earn <strong class="text-white">20 AICTE Activity Points</strong> toward your VTU B.E. degree requirement.
+            </p>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-5 pt-4 border-t border-white/10">
+            <span class="text-xs text-amberSoft font-semibold">📅 Sat, 29 Nov · 8:30 AM</span>
+            <button type="button" onclick="saveNewsReminder('AICTE Points Drive: Rural Digital Literacy', 'Sat, 29 Nov · 8:30 AM')" class="bg-surface hover:bg-limeAccent hover:text-black border border-borderSubtle text-white font-semibold text-xs px-3.5 py-2 rounded-full transition">
+              Register & Remind
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Announcements Search & Category Filter Bar -->
+      <div class="bg-surface border border-borderSubtle rounded-3xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <input id="newsSearchInput" oninput="renderNews()" type="text" placeholder="🔍 Search announcements (Kalarava, AICTE points, OS Code Club, VTU exams)..."
+            class="flex-1 bg-card border border-borderSubtle rounded-xl px-4 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-limeAccent" />
+          <button type="button" onclick="openAddNewsModal('AICTE Points')" class="bg-limeAccent text-black font-semibold text-xs px-4 py-2.5 rounded-xl hover:bg-[#c8e452] transition shrink-0">
+            + Post Announcement
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" onclick="filterNews('ALL')" data-news-tab="ALL" class="news-filter-btn bg-limeAccent text-black font-semibold text-xs px-3.5 py-1.5 rounded-full">All Categories</button>
+          <button type="button" onclick="filterNews('AICTE Points')" data-news-tab="AICTE Points" class="news-filter-btn bg-card text-zinc-300 hover:text-white text-xs px-3.5 py-1.5 rounded-full">🎓 AICTE Points</button>
+          <button type="button" onclick="filterNews('Main College Events')" data-news-tab="Main College Events" class="news-filter-btn bg-card text-zinc-300 hover:text-white text-xs px-3.5 py-1.5 rounded-full">🏛️ Main College Events</button>
+          <button type="button" onclick="filterNews('Club Events')" data-news-tab="Club Events" class="news-filter-btn bg-card text-zinc-300 hover:text-white text-xs px-3.5 py-1.5 rounded-full">🚀 Club Events</button>
+        </div>
+      </div>
+
+      <!-- Categorized Announcements Sections Container -->
+      <div id="newsSectionsContainer" class="space-y-6"></div>
+    </section>
+
+    <!-- ==================== VIEW 6: MENTOR REWARDS ==================== -->
+    <section id="view-rewards" class="hidden space-y-5">
+      <div class="bg-surface border border-borderSubtle rounded-3xl p-6 sm:p-8 max-w-4xl">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="font-display font-bold text-xl text-white">Mentor Rewards</h2>
+          <span class="px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-700/40 text-emeraldSoft text-xs font-medium">Verified Recognition</span>
+        </div>
+
+        <div class="text-[11px] uppercase tracking-widest text-zinc-400 mb-3">ACTIVE MENTOR PROFILE</div>
+
+        <div class="flex items-center justify-between pb-6 border-b border-borderSubtle">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-card border border-borderSubtle flex items-center justify-center text-white">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+            <div>
+              <div class="font-display font-bold text-base text-white">Verified Senior Mentor</div>
+              <div class="text-xs text-zinc-400">Computer Science · BMSIT&M Peer Profile</div>
+            </div>
+          </div>
+          <span id="mentorTierBadge" class="px-3 py-1 rounded-full bg-emerald-950 border border-emerald-600/40 text-emeraldSoft text-xs font-semibold">Gold</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 py-7 border-b border-borderSubtle">
+          <div>
+            <div id="rewardSessions" class="font-display font-bold text-3xl text-white">24</div>
+            <div class="text-xs text-zinc-400 mt-1">Sessions</div>
+          </div>
+          <div>
+            <div id="rewardPoints" class="font-display font-bold text-3xl text-white">85</div>
+            <div class="text-xs text-zinc-400 mt-1">Points</div>
+          </div>
+          <div>
+            <div id="rewardRating" class="font-display font-bold text-3xl text-white">4.8</div>
+            <div class="text-xs text-zinc-400 mt-1">Rating</div>
+          </div>
+        </div>
+
+        <div class="py-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display font-semibold text-sm text-white">Reward structure (Click "+ Log" to test live points)</h3>
+            <span class="text-xs text-zinc-400">Points</span>
+          </div>
+
+          <div class="divide-y divide-borderSubtle/70 text-sm">
+            <div class="py-3.5 flex items-center justify-between">
+              <span class="text-zinc-200">Complete a mentorship session</span>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="earnRewardPoints(10, 'Mentorship session')" class="text-[11px] px-2.5 py-1 rounded-full bg-card hover:bg-limeAccent hover:text-black text-zinc-300 transition">+ Log</button>
+                <span class="font-semibold text-white w-6 text-right">10</span>
+              </div>
+            </div>
+            <div class="py-3.5 flex items-center justify-between">
+              <span class="text-zinc-200">Conduct a group session</span>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="earnRewardPoints(15, 'Group workshop')" class="text-[11px] px-2.5 py-1 rounded-full bg-card hover:bg-limeAccent hover:text-black text-zinc-300 transition">+ Log</button>
+                <span class="font-semibold text-white w-6 text-right">15</span>
+              </div>
+            </div>
+            <div class="py-3.5 flex items-center justify-between">
+              <span class="text-zinc-200">Publish a useful guide</span>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="earnRewardPoints(10, 'Campus Wiki guide')" class="text-[11px] px-2.5 py-1 rounded-full bg-card hover:bg-limeAccent hover:text-black text-zinc-300 transition">+ Log</button>
+                <span class="font-semibold text-white w-6 text-right">10</span>
+              </div>
+            </div>
+            <div class="py-3.5 flex items-center justify-between">
+              <span class="text-zinc-200">Answer a student question</span>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="earnRewardPoints(3, 'Student Q&A answer')" class="text-[11px] px-2.5 py-1 rounded-full bg-card hover:bg-limeAccent hover:text-black text-zinc-300 transition">+ Log</button>
+                <span class="font-semibold text-white w-6 text-right">3</span>
+              </div>
+            </div>
+            <div class="py-3.5 flex items-center justify-between">
+              <span class="text-zinc-200">Complete mentor training</span>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="earnRewardPoints(5, 'Mentor onboarding')" class="text-[11px] px-2.5 py-1 rounded-full bg-card hover:bg-limeAccent hover:text-black text-zinc-300 transition">+ Log</button>
+                <span class="font-semibold text-white w-6 text-right">5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-borderSubtle flex items-start gap-3">
+          <span class="text-amberSoft text-lg mt-0.5">🏅</span>
+          <div>
+            <div class="font-display font-semibold text-sm text-white">Achievement unlocked</div>
+            <div class="text-sm text-zinc-200 mt-0.5">Outstanding Mentor – Monthly Recognition</div>
+            <div class="text-xs text-zinc-500 mt-0.5">Verified academic badge awarded after administrator review at Dept. of CSE, BMSIT&M.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: PERSONAL ASSESSMENT ==================== -->
+    <section id="view-personal" class="hidden space-y-5">
+      <div class="bg-surface border border-borderSubtle rounded-3xl p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-borderSubtle">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-limeAccent text-black font-display font-extrabold text-xl flex items-center justify-center">SS</div>
+            <div>
+              <h2 class="font-display font-bold text-xl text-white">Personal Assessment & Academic Readiness</h2>
+              <p class="text-xs text-zinc-400">Sachi Shetty · USN: 1TD25CS253 · CSE 3rd Sem</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-zinc-400">Community Standing</div>
+            <div id="personalPointsDisplay" class="font-display font-bold text-lg text-limeAccent">85 Points · Clean Record</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 py-6 border-b border-borderSubtle">
+          <div class="bg-card border border-borderSubtle rounded-2xl p-4">
+            <div class="text-xs text-zinc-400">Mentorship Sessions Attended</div>
+            <div class="font-display font-bold text-2xl text-white mt-1">7 Sessions</div>
+            <div class="text-[11px] text-emeraldSoft mt-1">↑ 3 DSA & 4 Lab Prep</div>
+          </div>
+          <div class="bg-card border border-borderSubtle rounded-2xl p-4">
+            <div class="text-xs text-zinc-400">AICTE Activity Points Earned</div>
+            <div class="font-display font-bold text-2xl text-white mt-1">35 / 100 Pts</div>
+            <div class="text-[11px] text-limeAccent mt-1">On track for 2nd Year target</div>
+          </div>
+          <div class="bg-card border border-borderSubtle rounded-2xl p-4">
+            <div class="text-xs text-zinc-400">Wiki Questions & Answers</div>
+            <div class="font-display font-bold text-2xl text-white mt-1">11 Contributions</div>
+            <div class="text-[11px] text-indigoSoft mt-1">2 converted to Wiki Guides</div>
+          </div>
+        </div>
+
+        <div class="pt-6">
+          <h3 class="font-display font-bold text-base text-white mb-4">Subject-Wise Readiness Tracker (3rd Sem VTU)</h3>
+          <div class="space-y-3">
+            <div class="bg-card border border-borderSubtle rounded-2xl p-4">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="font-semibold text-white">Data Structures & Applications (BCS304)</span>
+                <span class="text-limeAccent font-bold">82% Ready</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-surface overflow-hidden">
+                <div class="h-full bg-limeAccent rounded-full" style="width: 82%"></div>
+              </div>
+            </div>
+            <div class="bg-card border border-borderSubtle rounded-2xl p-4">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="font-semibold text-white">Operating Systems (BCS303)</span>
+                <span class="text-indigoSoft font-bold">68% Ready</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-surface overflow-hidden">
+                <div class="h-full bg-indigoSoft rounded-full" style="width: 68%"></div>
+              </div>
+            </div>
+            <div class="bg-card border border-borderSubtle rounded-2xl p-4">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="font-semibold text-white">Computer Organization & Architecture (BCS302)</span>
+                <span class="text-amberSoft font-bold">55% Ready · Mentor Recommended</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-surface overflow-hidden">
+                <div class="h-full bg-amberSoft rounded-full" style="width: 55%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== RIGHT SIDEBAR ==================== -->
+  <aside class="w-full lg:w-[340px] bg-surface border-t lg:border-t-0 lg:border-l border-borderSubtle p-5 flex flex-col justify-between shrink-0">
+    <div class="space-y-5">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="text-[10px] uppercase tracking-widest text-limeAccent font-bold">Academic Year 2026–27</div>
+            <div class="font-display font-bold text-sm text-white">Overall Activity & Calendar</div>
+          </div>
+          <span class="text-[11px] bg-card border border-borderSubtle px-2.5 py-1 rounded-full text-zinc-300">Odd Sem</span>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 bg-card border border-borderSubtle rounded-2xl p-2 text-center text-[10px]">
+          <div class="py-1 text-zinc-400">Mo<br><strong class="text-white">23</strong></div>
+          <div class="py-1 text-zinc-400">Tu<br><strong class="text-white">24</strong></div>
+          <div class="py-1 rounded-xl bg-limeAccent text-black font-bold">We<br>25</div>
+          <div class="py-1 text-zinc-400">Th<br><strong class="text-white">26</strong></div>
+          <div class="py-1 text-zinc-400">Fr<br><strong class="text-white">27</strong></div>
+          <div class="py-1 text-zinc-400">Sa<br><strong class="text-white">28</strong></div>
+          <div class="py-1 text-zinc-400">Su<br><strong class="text-white">29</strong></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="inline-block px-3 py-0.5 rounded-full bg-limeAccent text-black font-bold text-[11px]">Pending</span>
+          <span class="text-[10px] text-zinc-500">Sessions & Items</span>
+        </div>
+        <div id="pendingQueueContainer" class="space-y-2"></div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-white flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-indigoSoft"></span>
+            Notifications
+          </span>
+          <span class="text-[10px] text-zinc-500">Peer & Campus</span>
+        </div>
+        <div id="notificationsContainer" class="space-y-2"></div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-white flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amberSoft"></span>
+            Calendar Activity Reminders
+          </span>
+        </div>
+        <div id="remindersContainer" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <div class="mt-6 pt-4 border-t border-borderSubtle flex items-center gap-3">
+      <button type="button" onclick="switchTab('personal')" class="flex-1 bg-card hover:bg-cardHover border border-borderSubtle text-zinc-200 text-xs font-medium py-3 px-4 rounded-full flex items-center justify-center gap-2 transition">
+        <span>Personal Assessment</span>
+        <span>↗</span>
+      </button>
+      <button type="button" onclick="openCreateModal()" class="w-11 h-11 rounded-full bg-limeAccent hover:bg-[#c8e452] text-black font-bold text-xl flex items-center justify-center shadow-lg transition shrink-0" title="Quick Add">
+        +
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== APPLICATION STATE & INTERACTIVE LOGIC ==================== -->
+  <script>
+    const mentorsData = [
+      {
+        id: 1, name: "Rohan Kulkarni", year: "4th Year (7th Sem)", branch: "CSE", recommended: true,
+        subjects: ["Data Structures (BCS304)", "Operating Systems", "DBMS"],
+        skills: ["Placement Prep", "System Design", "C++ / Java"],
+        timings: "Mon–Fri · 5:30 PM – 7:00 PM",
+        intro: "Placed at a product MNC; helping 3rd & 5th sem students master DSA and VTU lab internals.",
+        rating: 4.9, sessions: 32
+      },
+      {
+        id: 2, name: "Ananya Deshmukh", year: "3rd Year (5th Sem)", branch: "AIML", recommended: true,
+        subjects: ["Machine Learning", "Python Programming", "Computer Organization"],
+        skills: ["PyTorch", "Hackathon Pitching", "Research Papers"],
+        timings: "Tue, Thu · 6:00 PM – 8:00 PM",
+        intro: "SIH Finalist guiding juniors on mini-projects, Python workflows, and COA concepts.",
+        rating: 4.8, sessions: 24
+      },
+      {
+        id: 3, name: "Karthik Nair", year: "4th Year (7th Sem)", branch: "ECE", recommended: false,
+        subjects: ["Digital Electronics", "Microcontrollers", "VLSI Basics"],
+        skills: ["Embedded C", "Arduino / ESP32", "Lab Viva Prep"],
+        timings: "Wed, Sat · 4:30 PM – 6:30 PM",
+        intro: "Helping 1st & 2nd year students debug hardware circuits and prepare for lab practicals.",
+        rating: 4.7, sessions: 19
+      },
+      {
+        id: 4, name: "Meghana Rao", year: "3rd Year (5th Sem)", branch: "ISE", recommended: false,
+        subjects: ["Design & Analysis of Algorithms", "Computer Networks", "Web Tech"],
+        skills: ["Full-Stack React", "Git & Open Source", "Resume Review"],
+        timings: "Mon, Wed · 7:00 PM – 8:30 PM",
+        intro: "Mentoring sophomores on building deployable full-stack projects and summer internships.",
+        rating: 4.9, sessions: 28
+      }
+    ];
+
+    const groupSessionsData = [
+      {
+        id: 101, title: "Placement Prep & DSA Workshop for 3rd/5th Sem", mentor: "Rohan Kulkarni (CSE · 7th Sem)",
+        branch: "CSE", date: "Thu, 27 Nov · 6:00 PM", seatsFilled: 8, seatsTotal: 10, joined: false
+      },
+      {
+        id: 102, title: "VTU BCS304 Lab Viva & Study Group Session", mentor: "Meghana Rao (ISE · 5th Sem)",
+        branch: "ISE", date: "Sat, 29 Nov · 11:00 AM", seatsFilled: 11, seatsTotal: 15, joined: false
+      }
+    ];
+
+    const resourcesData = [
+      { id: 201, title: "Casio fx-991EX ClassWiz Calculator", category: "Calculator", mode: "Borrow", owner: "Adithya S (CSE)", branch: "CSE", status: "Available", deposit: "Free · Return after exam" },
+      { id: 204, title: "Engineering Drawing Mini-Drafter & Sheet Holder", category: "Lab Equipment", mode: "Borrow", owner: "Pranav K (AIML)", branch: "AIML", status: "Available", deposit: "Free · 7-day loan" },
+      { id: 203, title: "Arduino Uno + Breadboard + Sensor Lab Kit", category: "Lab Equipment", mode: "Rent", owner: "Karthik N (ECE)", branch: "ECE", status: "Available", deposit: "₹50 / week" },
+      { id: 206, title: "ESP32 Wi-Fi Dev Board + OLED Display Kit", category: "Lab Equipment", mode: "Rent", owner: "Rohan K (CSE)", branch: "CSE", status: "Available", deposit: "₹40 / week" },
+      { id: 207, title: "Casio fx-991CW Scientific Calculator (Like New)", category: "Calculator", mode: "Sell", owner: "Varun G (CSE · 7th Sem)", branch: "CSE", status: "Available", deposit: "₹650 (MRP ₹1,395)" },
+      { id: 208, title: "CLRS Introduction to Algorithms (3rd Ed. Hardcover)", category: "Textbooks", mode: "Sell", owner: "Meghana R (ISE)", branch: "ISE", status: "Available", deposit: "₹450 · Gently used" },
+      { id: 202, title: "VTU 3rd Sem DSA & OS Printed Notes + Lab Record", category: "Books & Notes", mode: "Donate", owner: "Sneha M (CSE)", branch: "CSE", status: "Available", deposit: "Free Donation" },
+      { id: 209, title: "1st Year Chemistry & Physics Cycle Lab Manuals", category: "Lab Manuals", mode: "Donate", owner: "Divya P (AIML)", branch: "AIML", status: "Available", deposit: "Free Donation" }
+    ];
+
+    const studentNeedsData = [
+      { id: 501, item: "Casio fx-991CW / 991EX Scientific Calculator", requester: "Harshitha V · 1TD25CS118", neededBy: "Needed for IA-2 (28 Nov)", fulfilled: false },
+      { id: 502, item: "3rd Sem Operating Systems Reference Textbook", requester: "Nikhil R · 1TD25CS194", neededBy: "Looking to Borrow or Buy", fulfilled: false }
+    ];
+
+    const wikiData = [
+      {
+        id: 301, isGuide: true, branch: "CSE", location: "Lab Block",
+        question: "How to prepare for VTU BCS304 (Data Structures) Lab & Viva in 5 days?",
+        answer: "Focus on Singly/Doubly Linked Lists, Circular Queue, BST traversals, and Graph BFS/DFS in Lab Block 2. Memorize time complexities and dry-run pointer swaps on paper.",
+        author: "Rohan Kulkarni · Verified Senior", likes: 68, liked: false
+      },
+      {
+        id: 302, isGuide: true, branch: "ALL", location: "Library",
+        question: "Where to borrow scientific calculators & previous-year VTU question banks?",
+        answer: "Check the Central Library reference counter before 10 AM or use CampuSphere's Borrow section 3 days prior to internal assessments.",
+        author: "CampuSphere Admin · Campus Guide", likes: 84, liked: false
+      },
+      {
+        id: 303, isGuide: false, branch: "AIML", location: "Main Block",
+        question: "Best tech stack for 3rd-sem Societal Project submission?",
+        answer: "Tailwind HTML/React + Firebase gives instant USN authentication, real-time database updates, and fast deployment.",
+        author: "Ananya Deshmukh · AIML", likes: 41, liked: false
+      }
+    ];
+
+    // Campus News & Categorized Announcements Data
+    const campusNewsData = [
+      // Category 1: AICTE Points
+      {
+        id: 801, category: "AICTE Points", branch: "ALL",
+        title: "Rural Digital Literacy & School Outreach Drive",
+        description: "Teach basic computer & internet safety skills at Yelahanka government schools over two Saturdays.",
+        date: "Sat, 29 Nov · 8:30 AM", venue: "Assemble at Main Gate", badge: "+20 AICTE Pts", organizer: "BMSIT&M NSS Unit"
+      },
+      {
+        id: 802, category: "AICTE Points", branch: "CSE",
+        title: "Zero-Waste Campus & Surplus Food Audit Volunteer Program",
+        description: "Coordinate canteen surplus tracking and sustainability awareness across hostel & academic blocks.",
+        date: "Wed, 03 Dec · 2:00 PM", venue: "BSN Block Seminar Hall", badge: "+15 AICTE Pts", organizer: "Eco & Sustainability Cell"
+      },
+      // Category 2: Main College Events
+      {
+        id: 803, category: "Main College Events", branch: "ALL",
+        title: "Kalarava 2026 — Annual Inter-Collegiate Cultural Fest",
+        description: "3 days of battle of bands, fashion walk, theatre, coding sprints, and fine arts. Event coordinators also earn AICTE activity credits.",
+        date: "Dec 11 – 13, 2026", venue: "Open Air Amphitheatre", badge: "Flagship Fest · +15 Pts", organizer: "BMSIT&M Cultural Committee"
+      },
+      {
+        id: 804, category: "Main College Events", branch: "ALL",
+        title: "VTU Odd Semester IA-2 & Lab Internal Schedule Released",
+        description: "All 3rd, 5th, and 7th sem students must verify hall tickets and lab batch timings on the VTU SEEL portal.",
+        date: "Starts Mon, 01 Dec", venue: "All Academic Blocks", badge: "Official Circular", organizer: "Dean Academics · BMSIT&M"
+      },
+      // Category 3: Club Events
+      {
+        id: 805, category: "Club Events", branch: "CSE",
+        title: "OS Code Club — Open-Source Git & Linux InstallFest",
+        description: "Hands-on session on contributing to open-source repositories, Docker basics, and winter hackathon team formation.",
+        date: "Fri, 28 Nov · 4:15 PM", venue: "CSE Lab Block · Lab 3", badge: "Free Entry + Swag", organizer: "OS Code Club BMSIT"
+      },
+      {
+        id: 806, category: "Club Events", branch: "ECE",
+        title: "IEEE Student Branch — Edge AI & Embedded Robotics Workshop",
+        description: "Build real-time object detection on ESP32-CAM modules with live hardware kits provided by the club.",
+        date: "Tue, 02 Dec · 3:30 PM", venue: "ECE Innovation Lab", badge: "+10 AICTE Pts", organizer: "IEEE BMSIT&M"
+      }
+    ];
+
+    let pendingItems = [
+      { id: 401, kind: "Session", title: "1:1 DSA Mock Session", sub: "With Rohan Kulkarni · 5:30 PM", status: "Pending" },
+      { id: 402, kind: "Return Item", title: "Return Casio fx-991EX Calc", sub: "Borrowed from Adithya S · Due Today", status: "To Return" },
+      { id: 403, kind: "Receive Item", title: "Receive Arduino Sensor Kit", sub: "Rented from Karthik N · Lab Block", status: "To Receive" }
+    ];
+
+    let studentNotifications = [
+      { id: 601, text: "Kalarava 2026 volunteer registrations are open (+15 AICTE Pts)", time: "5m ago" },
+      { id: 602, text: "Ananya Deshmukh answered your question on '3rd-sem Societal Project stack'", time: "18m ago" }
+    ];
+
+    let calendarReminders = [
+      { id: 701, title: "IA-2 Internal Assessment Prep", date: "Fri, 28 Nov · 9:30 AM" },
+      { id: 702, title: "Placement Prep Study Group", date: "Sat, 29 Nov · 11:00 AM" }
+    ];
+
+    const bannedWords = ["idiot", "stupid", "dumb", "trash", "shut up", "crap", "sucks", "fool", "loser", "hate"];
+
+    function sanitizeAndModerateText(rawText) {
+      let moderated = rawText;
+      let flagged = false;
+      bannedWords.forEach(word => {
+        const regex = new RegExp(`\\b${word}\\b`, 'gi');
+        if (regex.test(moderated)) {
+          flagged = true;
+          moderated = moderated.replace(regex, '*'.repeat(word.length));
+        }
+      });
+      return { cleanText: moderated, flagged };
+    }
+
+    let currentTab = 'overview';
+    let currentBranch = 'ALL';
+    let currentResFilter = 'ALL';
+    let currentNewsFilter = 'ALL';
+    let currentWikiSort = 'likes';
+    let searchQuery = '';
+    let mentorPoints = 85;
+    let mentorSessionsCount = 24;
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['overview', 'mentors', 'resources', 'wiki', 'news', 'rewards', 'personal'].forEach(t => {
+        const sec = document.getElementById(`view-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.classList.toggle('bg-limeMuted', active);
+        btn.classList.toggle('text-limeAccent', active);
+        btn.classList.toggle('text-zinc-400', !active);
+      });
+
+      const titles = {
+        overview: ['CampuSphere', 'BMSIT&M PEER ECOSYSTEM · LIVE MONITORING'],
+        mentors: ['Peer Mentorship', 'VERIFIED SENIORS, 1-ON-1 BOOKING & GROUP WORKSHOPS'],
+        resources: ['Resource Hub', 'SEPARATE SECTIONS · BORROW · RENT · SELL · DONATE'],
+        wiki: ['Campus Wiki & Q&A', 'MOST LIKED PRIORITY · LOCATION TAGS · AUTO-CENSORED'],
+        news: ['Campus News & Announcements', 'KALARAVA FEST · AICTE ACTIVITY POINTS · COLLEGE & CLUB EVENTS'],
+        rewards: ['Mentor Rewards', 'VERIFIED RECOGNITION · POINTS & BADGES'],
+        personal: ['Personal Assessment', 'VTU SEMESTER READINESS & ACTIVITY SCORECARD']
+      };
+      const titleEl = document.getElementById('pageTitle');
+      const subEl = document.getElementById('pageSubtitle');
+      if (titleEl && titles[tab]) titleEl.textContent = titles[tab][0];
+      if (subEl && titles[tab]) subEl.textContent = titles[tab][1];
+      renderAll();
+    }
+
+    function applyBranchFilter(val) {
+      currentBranch = val;
+      renderAll();
+    }
+
+    function handleGlobalSearch(q) {
+      searchQuery = q.toLowerCase().trim();
+      renderAll();
+    }
+
+    function showToast(msg, isWarning = false) {
+      const toast = document.getElementById('toast');
+      const dot = document.getElementById('toastDot');
+      const msgEl = document.getElementById('toastMsg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      if (dot) dot.className = isWarning ? 'w-2 h-2 rounded-full bg-coralSoft' : 'w-2 h-2 rounded-full bg-limeAccent';
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 3400);
+    }
+
+    function renderAll() {
+      renderMentors();
+      renderResources();
+      renderWiki();
+      renderNews();
+      renderRightSidebar();
+    }
+
+    function renderMentors() {
+      const subjQuery = (document.getElementById('searchSubjectInput')?.value || '').toLowerCase().trim();
+      const nameQuery = (document.getElementById('searchMentorInput')?.value || '').toLowerCase().trim();
+
+      const filteredMentors = mentorsData.filter(m =>
+        (currentBranch === 'ALL' || m.branch === currentBranch) &&
+        (!searchQuery || m.name.toLowerCase().includes(searchQuery) || m.subjects.join(' ').toLowerCase().includes(searchQuery) || m.skills.join(' ').toLowerCase().includes(searchQuery)) &&
+        (!subjQuery || m.subjects.join(' ').toLowerCase().includes(subjQuery) || m.skills.join(' ').toLowerCase().includes(subjQuery)) &&
+        (!nameQuery || m.name.toLowerCase().includes(nameQuery) || m.branch.toLowerCase().includes(nameQuery))
+      );
+
+      const previewEl = document.getElementById('overviewMentorPreview');
+      if (previewEl) {
+        previewEl.innerHTML = filteredMentors.slice(0, 3).map(m => `
+          <div class="bg-card border border-borderSubtle rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-limeMuted text-limeAccent">✓ Verified · ${m.branch}</span>
+                <span class="text-xs font-semibold text-amberSoft">★ ${m.rating}</span>
+              </div>
+              <h4 class="font-display font-bold text-sm text-white">${m.name}</h4>
+              <p class="text-[11px] text-zinc-400">${m.year}</p>
+              <p class="text-xs text-zinc-300 mt-2">${m.subjects.join(' · ')}</p>
+            </div>
+            <button type="button" onclick="openBookingModal(${m.id})" class="mt-4 w-full py-2 rounded-xl bg-surface hover:bg-limeAccent hover:text-black border border-borderSubtle text-xs font-semibold text-white transition">
+              Request Session
+            </button>
+          </div>
+        `).join('');
+      }
+
+      const cardHTML = (m, isRec = false) => `
+        <div class="bg-surface border ${isRec ? 'border-limeAccent/40' : 'border-borderSubtle'} rounded-3xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-display font-bold text-base text-white">${m.name}</h3>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-emeraldSoft border border-emerald-700/40">✓ Verified</span>
+                </div>
+                <p class="text-xs text-zinc-400 mt-0.5">${m.branch} · ${m.year}</p>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-bold text-amberSoft">★ ${m.rating}</div>
+                <div class="text-[10px] text-zinc-500">${m.sessions} sessions</div>
+              </div>
+            </div>
+            <p class="text-xs text-zinc-300 leading-relaxed mb-3">${m.intro}</p>
+            <div class="space-y-1.5 text-xs">
+              <div><span class="text-zinc-500">Subjects:</span> <span class="text-zinc-200">${m.subjects.join(', ')}</span></div>
+              <div><span class="text-zinc-500">Timings:</span> <span class="text-limeAccent">${m.timings}</span></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3 border-t border-borderSubtle">
+            <button type="button" onclick="openBookingModal(${m.id})" class="py-2 rounded-xl bg-limeAccent hover:bg-[#c8e452] text-black font-semibold text-xs transition">Request Session</button>
+            <button type="button" onclick="openRatingModal(${m.id})" class="py-2 rounded-xl bg-card hover:bg-cardHover border border-borderSubtle text-zinc-200 font-medium text-xs transition">Rate Session</button>
+          </div>
+        </div>
+      `;
+
+      const recGrid = document.getElementById('recommendedMentorsGrid');
+      if (recGrid) {
+        recGrid.innerHTML = filteredMentors.filter(m => m.recommended).map(m => cardHTML(m, true)).join('') || '<p class="text-xs text-zinc-500">No recommended mentors match current filter.</p>';
+      }
+
+      const allGrid = document.getElementById('mentorsGrid');
+      if (allGrid) {
+        allGrid.innerHTML = filteredMentors.map(m => cardHTML(m, false)).join('');
+      }
+
+      const groupEl = document.getElementById('groupSessionsGrid');
+      if (groupEl) {
+        groupEl.innerHTML = groupSessionsData.map(g => `
+          <div class="bg-card border border-borderSubtle rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1.5">
+                <span>${g.date}</span>
+                <span class="text-limeAccent font-semibold">${g.seatsFilled}/${g.seatsTotal} Juniors Joined</span>
+              </div>
+              <h4 class="font-display font-bold text-sm text-white">${g.title}</h4>
+              <p class="text-xs text-zinc-400 mt-1">Host: ${g.mentor}</p>
+            </div>
+            <button type="button" onclick="toggleJoinGroup(${g.id})" class="mt-4 w-full py-2 rounded-xl text-xs font-semibold transition ${g.joined ? 'bg-emerald-950 text-emeraldSoft border border-emerald-700/50' : 'bg-surface hover:bg-limeAccent hover:text-black text-white border border-borderSubtle'}">
+              ${g.joined ? '✓ Joined Workshop / Study Group' : 'Join Study Group / Workshop'}
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function filterResources(mode) {
+      currentResFilter = mode;
+      document.querySelectorAll('.res-filter-btn').forEach(btn => {
+        const match = btn.dataset.resTab === mode;
+        btn.classList.toggle('bg-limeAccent', match);
+        btn.classList.toggle('text-black', match);
+        btn.classList.toggle('font-semibold', match);
+        btn.classList.toggle('bg-card', !match);
+        btn.classList.toggle('text-zinc-300', !match);
+      });
+      renderResources();
+    }
+
+    function renderResources() {
+      const localItemSearch = (document.getElementById('resourceSearchInput')?.value || '').toLowerCase().trim();
+      const baseFiltered = resourcesData.filter(r =>
+        (currentBranch === 'ALL' || r.branch === currentBranch) &&
+        (!searchQuery || r.title.toLowerCase().includes(searchQuery) || r.category.toLowerCase().includes(searchQuery)) &&
+        (!localItemSearch || r.title.toLowerCase().includes(localItemSearch) || r.category.toLowerCase().includes(localItemSearch))
+      );
+
+      const metricEl = document.getElementById('resourceCountMetric');
+      if (metricEl) metricEl.textContent = resourcesData.length;
+      const ovResEl = document.getElementById('overviewResCount');
+      if (ovResEl) ovResEl.textContent = resourcesData.length;
+      const navBadge = document.getElementById('navResourceBadge');
+      if (navBadge) navBadge.textContent = resourcesData.length;
+
+      const needsEl = document.getElementById('studentNeedsGrid');
+      if (needsEl) {
+        needsEl.innerHTML = studentNeedsData.map(n => `
+          <div class="bg-card border border-borderSubtle rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-white">${n.item}</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5">${n.requester} · <span class="text-amberSoft">${n.neededBy}</span></div>
+            </div>
+            <button type="button" onclick="fulfillNeed(${n.id})" ${n.fulfilled ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-[11px] font-semibold shrink-0 transition ${n.fulfilled ? 'bg-emerald-950 text-emeraldSoft' : 'bg-surface hover:bg-limeAccent hover:text-black text-white border border-borderSubtle'}">
+              ${n.fulfilled ? '✓ Offered' : 'I Can Help'}
+            </button>
+          </div>
+        `).join('');
+      }
+
+      const sectionConfigs = [
+        { mode: 'Borrow', title: '1. Borrow Section (Free Peer Lending)', subtitle: 'Short-term free borrowing for exams, labs, and assessments', badgeClass: 'text-limeAccent bg-limeMuted', dotClass: 'bg-limeAccent', actionVerb: 'Borrow' },
+        { mode: 'Rent', title: '2. Rent Section (Low-Cost Weekly Rentals)', subtitle: 'Affordable weekly rentals for Arduino kits, microcontrollers & project hardware', badgeClass: 'text-amberSoft bg-amber-950/60', dotClass: 'bg-amberSoft', actionVerb: 'Rent' },
+        { mode: 'Sell', title: '3. Sell Section (Student-to-Student Marketplace)', subtitle: 'Buy pre-owned calculators, textbooks, and drafters directly from seniors', badgeClass: 'text-indigoSoft bg-indigo-950/70', dotClass: 'bg-indigoSoft', actionVerb: 'Buy' },
+        { mode: 'Donate', title: '4. Donate Section (Free Giveaways & Notes)', subtitle: 'Zero-cost printed notes, lab records, and study material passed down by seniors', badgeClass: 'text-emeraldSoft bg-emerald-950/70', dotClass: 'bg-emeraldSoft', actionVerb: 'Claim Free' }
+      ];
+
+      const visibleSections = currentResFilter === 'ALL'
+        ? sectionConfigs
+        : sectionConfigs.filter(s => s.mode === currentResFilter);
+
+      const sectionsContainer = document.getElementById('resourceSectionsContainer');
+      if (!sectionsContainer) return;
+
+      sectionsContainer.innerHTML = visibleSections.map(sec => {
+        const items = baseFiltered.filter(r => r.mode === sec.mode);
+        return `
+          <div class="bg-surface border border-borderSubtle rounded-3xl p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-borderSubtle/70">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full ${sec.dotClass}"></span>
+                  <h2 class="font-display font-bold text-base sm:text-lg text-white">${sec.title}</h2>
+                  <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-card border border-borderSubtle text-zinc-300 font-semibold">${items.length}</span>
+                </div>
+                <p class="text-xs text-zinc-400 mt-1">${sec.subtitle}</p>
+              </div>
+              <button type="button" onclick="openAddResourceModal('${sec.mode}')" class="self-start sm:self-auto text-xs bg-card hover:bg-limeAccent hover:text-black border border-borderSubtle text-zinc-200 px-3.5 py-1.5 rounded-full font-medium transition">
+                + Add to ${sec.mode}
+              </button>
+            </div>
+
+            ${items.length === 0 ? `
+              <div class="text-xs text-zinc-500 py-6 text-center bg-card/40 rounded-2xl border border-dashed border-borderSubtle">
+                No items currently listed under <strong>${sec.mode}</strong> for this filter. Click "+ Add to ${sec.mode}" to list one.
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                ${items.map(r => `
+                  <div class="bg-card border border-borderSubtle hover:border-zinc-700 rounded-2xl p-4 flex flex-col justify-between transition">
+                    <div>
+                      <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${sec.badgeClass}">${r.mode}</span>
+                        <span class="text-[11px] text-zinc-400">${r.category} · ${r.branch}</span>
+                      </div>
+                      <h3 class="font-display font-bold text-sm text-white leading-snug">${r.title}</h3>
+                      <p class="text-xs text-zinc-400 mt-2">Listed by: <span class="text-zinc-300">${r.owner}</span></p>
+                      <p class="text-xs text-zinc-300 mt-1">Terms / Price: <span class="text-white font-semibold">${r.deposit}</span></p>
+                    </div>
+                    <button type="button" onclick="claimResource(${r.id})" ${r.status !== 'Available' ? 'disabled' : ''} class="mt-4 w-full py-2.5 rounded-xl text-xs font-semibold transition ${r.status === 'Available' ? 'bg-limeAccent hover:bg-[#c8e452] text-black' : 'bg-surface text-zinc-500 border border-borderSubtle cursor-not-allowed'}">
+                      ${r.status === 'Available' ? `Request to ${sec.actionVerb}` : '✓ Added to Pending Receive'}
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- CAMPUS NEWS & CATEGORIZED ANNOUNCEMENTS RENDER ---
+    function filterNews(cat) {
+      currentNewsFilter = cat;
+      document.querySelectorAll('.news-filter-btn').forEach(btn => {
+        const match = btn.dataset.newsTab === cat;
+        btn.classList.toggle('bg-limeAccent', match);
+        btn.classList.toggle('text-black', match);
+        btn.classList.toggle('font-semibold', match);
+        btn.classList.toggle('bg-card', !match);
+        btn.classList.toggle('text-zinc-300', !match);
+      });
+      renderNews();
+    }
+
+    function renderNews() {
+      const localNewsSearch = (document.getElementById('newsSearchInput')?.value || '').toLowerCase().trim();
+      const filteredNews = campusNewsData.filter(n =>
+        (currentBranch === 'ALL' || n.branch === 'ALL' || n.branch === currentBranch) &&
+        (!searchQuery || n.title.toLowerCase().includes(searchQuery) || n.description.toLowerCase().includes(searchQuery) || n.category.toLowerCase().includes(searchQuery)) &&
+        (!localNewsSearch || n.title.toLowerCase().includes(localNewsSearch) || n.description.toLowerCase().includes(localNewsSearch) || n.organizer.toLowerCase().includes(localNewsSearch))
+      );
+
+      const newsBadge = document.getElementById('navNewsBadge');
+      if (newsBadge) newsBadge.textContent = campusNewsData.length;
+
+      const newsCategories = [
+        {
+          category: 'AICTE Points',
+          title: '1. AICTE Activity Points Opportunities',
+          subtitle: 'Verified community, rural outreach & sustainability drives counting toward VTU 100-point requirement',
+          dotClass: 'bg-limeAccent',
+          badgeClass: 'bg-limeMuted text-limeAccent border border-limeAccent/30'
+        },
+        {
+          category: 'Main College Events',
+          title: '2. Main College Events & Official Circulars',
+          subtitle: 'Institute-wide fests like Kalarava 2026, VTU exam schedules & academic announcements',
+          dotClass: 'bg-indigoSoft',
+          badgeClass: 'bg-indigo-950/70 text-indigoSoft border border-indigo-400/30'
+        },
+        {
+          category: 'Club Events',
+          title: '3. Technical & Cultural Club Events',
+          subtitle: 'Workshops, coding sprints & bootcamps hosted by OS Code Club, IEEE & student societies',
+          dotClass: 'bg-emeraldSoft',
+          badgeClass: 'bg-emerald-950/70 text-emeraldSoft border border-emerald-400/30'
+        }
+      ];
+
+      const visibleCats = currentNewsFilter === 'ALL'
+        ? newsCategories
+        : newsCategories.filter(c => c.category === currentNewsFilter);
+
+      const container = document.getElementById('newsSectionsContainer');
+      if (!container) return;
+
+      container.innerHTML = visibleCats.map(sec => {
+        const items = filteredNews.filter(n => n.category === sec.category);
+        return `
+          <div class="bg-surface border border-borderSubtle rounded-3xl p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-borderSubtle/70">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full ${sec.dotClass}"></span>
+                  <h2 class="font-display font-bold text-base sm:text-lg text-white">${sec.title}</h2>
+                  <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-card border border-borderSubtle text-zinc-300 font-semibold">${items.length}</span>
+                </div>
+                <p class="text-xs text-zinc-400 mt-1">${sec.subtitle}</p>
+              </div>
+              <button type="button" onclick="openAddNewsModal('${sec.category}')" class="self-start sm:self-auto text-xs bg-card hover:bg-limeAccent hover:text-black border border-borderSubtle text-zinc-200 px-3.5 py-1.5 rounded-full font-medium transition">
+                + Post to ${sec.category}
+              </button>
+            </div>
+
+            ${items.length === 0 ? `
+              <div class="text-xs text-zinc-500 py-6 text-center bg-card/40 rounded-2xl border border-dashed border-borderSubtle">
+                No announcements under <strong>${sec.category}</strong> for this filter.
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${items.map(n => `
+                  <div class="bg-card border border-borderSubtle hover:border-zinc-700 rounded-2xl p-4 flex flex-col justify-between transition">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${sec.badgeClass}">${n.badge}</span>
+                        <span class="text-[11px] text-zinc-400">${n.branch}</span>
+                      </div>
+                      <h3 class="font-display font-bold text-sm text-white leading-snug">${n.title}</h3>
+                      <p class="text-xs text-zinc-300 leading-relaxed mt-2">${n.description}</p>
+                      <div class="mt-3 pt-2.5 border-t border-borderSubtle/60 space-y-1 text-[11px] text-zinc-400">
+                        <div>📅 <span class="text-zinc-200">${n.date}</span> · 📍 ${n.venue}</div>
+                        <div>🏛️ Host: <span class="text-zinc-300">${n.organizer}</span></div>
+                      </div>
+                    </div>
+                    <button type="button" onclick="saveNewsReminder('${n.title.replace(/'/g, "\\'")}', '${n.date}')" class="mt-4 w-full py-2 rounded-xl bg-surface hover:bg-limeAccent hover:text-black border border-borderSubtle text-xs font-semibold text-white transition">
+                      🔔 Save to Calendar Reminders
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveNewsReminder(title, date) {
+      calendarReminders.unshift({
+        id: Date.now(),
+        title: title,
+        date: date
+      });
+      renderRightSidebar();
+      showToast(`Saved "${title}" to Calendar Reminders!`);
+    }
+
+    function sortWiki(mode) {
+      currentWikiSort = mode;
+      document.querySelectorAll('.wiki-sort-btn').forEach(btn => {
+        const active = (mode === 'likes' && btn.textContent.includes('Liked')) ||
+                       (mode === 'relevance' && btn.textContent.includes('Relevance')) ||
+                       (mode === 'guides' && btn.textContent.includes('Guides'));
+        btn.classList.toggle('bg-limeAccent', active);
+        btn.classList.toggle('text-black', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('bg-card', !active);
+        btn.classList.toggle('text-zinc-300', !active);
+      });
+      renderWiki();
+    }
+
+    function renderWiki() {
+      const localWikiSearch = (document.getElementById('wikiSearchInput')?.value || '').toLowerCase().trim();
+      const locFilter = document.getElementById('wikiLocationFilter')?.value || 'ALL';
+
+      let list = wikiData.filter(w =>
+        (currentBranch === 'ALL' || w.branch === 'ALL' || w.branch === currentBranch) &&
+        (locFilter === 'ALL' || w.location === locFilter) &&
+        (!searchQuery || w.question.toLowerCase().includes(searchQuery) || w.answer.toLowerCase().includes(searchQuery)) &&
+        (!localWikiSearch || w.question.toLowerCase().includes(localWikiSearch) || w.answer.toLowerCase().includes(localWikiSearch))
+      );
+
+      list = [...list].sort((a, b) => b.likes - a.likes);
+      if (currentWikiSort === 'guides') list = list.filter(w => w.isGuide);
+
+      const container = document.getElementById('wikiList');
+      if (!container) return;
+
+      container.innerHTML = list.map(w => `
+        <div class="bg-surface border border-borderSubtle rounded-3xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-2">
+              ${w.isGuide ? '<span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-limeMuted text-limeAccent">★ Permanent Wiki Guide</span>' : '<span class="text-[10px] px-2.5 py-0.5 rounded-full bg-card text-zinc-400">Peer Q&A</span>'}
+              <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-card border border-borderSubtle text-zinc-300">📍 ${w.location}</span>
+              <span class="text-[11px] text-zinc-500">${w.branch}</span>
+            </div>
+            <button type="button" onclick="toggleWikiLike(${w.id})" class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs border transition ${w.liked ? 'bg-limeMuted border-limeAccent/50 text-limeAccent' : 'bg-card border-borderSubtle text-zinc-300 hover:text-white'}">
+              <span>▲</span>
+              <span>${w.likes} Likes</span>
+            </button>
+          </div>
+          <h3 class="font-display font-bold text-base text-white">${w.question}</h3>
+          <p class="text-xs text-zinc-300 leading-relaxed mt-2 bg-card/70 border border-borderSubtle/70 rounded-2xl p-3.5">${w.answer}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-[11px] text-zinc-400">
+            <span>Answered by ${w.author}</span>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="openReplyWikiModal(${w.id})" class="text-indigoSoft hover:underline">+ Add Answer / Comment</button>
+              ${!w.isGuide ? `<button type="button" onclick="promoteToGuide(${w.id})" class="text-limeAccent hover:underline">Convert to Guide (+10 pts)</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderRightSidebar() {
+      const pendingEl = document.getElementById('pendingQueueContainer');
+      if (pendingEl) {
+        pendingEl.innerHTML = pendingItems.map(p => `
+          <div class="bg-card hover:bg-cardHover border border-borderSubtle rounded-2xl p-3 flex items-center justify-between gap-2 transition group">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold text-limeAccent">${p.kind}</span>
+                <span class="text-[10px] text-zinc-500">· ${p.status}</span>
+              </div>
+              <div class="text-xs font-semibold text-white truncate mt-0.5">${p.title}</div>
+              <div class="text-[10px] text-zinc-400 truncate">${p.sub}</div>
+            </div>
+            <button type="button" onclick="completePendingItem(${p.id})" class="text-[10px] px-2 py-1 rounded-lg bg-surface hover:bg-limeAccent hover:text-black text-zinc-300 shrink-0 transition" title="Mark Done">✓</button>
+          </div>
+        `).join('');
+      }
+
+      const notifEl = document.getElementById('notificationsContainer');
+      if (notifEl) {
+        notifEl.innerHTML = studentNotifications.map(n => `
+          <div onclick="switchTab('news')" class="bg-card/80 hover:bg-card border border-borderSubtle rounded-2xl p-3 cursor-pointer transition">
+            <div class="text-xs text-zinc-200 leading-snug">${n.text}</div>
+            <div class="text-[10px] text-indigoSoft mt-1">${n.time} · Click to view</div>
+          </div>
+        `).join('');
+      }
+
+      const remEl = document.getElementById('remindersContainer');
+      if (remEl) {
+        remEl.innerHTML = calendarReminders.map(r => `
+          <div class="bg-card/80 border border-borderSubtle rounded-2xl p-3 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-medium text-white">${r.title}</div>
+              <div class="text-[10px] text-amberSoft mt-0.5">${r.date}</div>
+            </div>
+            <span class="text-xs">🔔</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function toggleAuthModal(show) {
+      const m = document.getElementById('authModal');
+      if (m) m.classList.toggle('hidden', !show);
+    }
+
+    function handleInstitutionalLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById('loginName').value.trim();
+      const usn = document.getElementById('loginUsn').value.trim().toUpperCase();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+
+      if (!email.endsWith('@bmsit.in') && !email.endsWith('@vtu.ac.in')) {
+        document.getElementById('authError').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('authError').classList.add('hidden');
+      const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('userInitialsBtn').textContent = initials;
+      document.getElementById('verifiedBadgeText').textContent = `Verified · ${usn}`;
+      toggleAuthModal(false);
+      showToast(`Authenticated ${name} (${usn})`);
+    }
+
+    function openActionModal(html) {
+      document.getElementById('actionModalBody').innerHTML = html;
+      document.getElementById('actionModal').classList.remove('hidden');
+    }
+
+    function closeActionModal() {
+      document.getElementById('actionModal').classList.add('hidden');
+    }
+
+    function openBookingModal(mentorId) {
+      const m = mentorsData.find(x => x.id === mentorId);
+      openActionModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-white">Request 1-on-1 Session</h3>
+          <button type="button" onclick="closeActionModal()" class="text-zinc-400 hover:text-white">✕</button>
+        </div>
+        <p class="text-xs text-zinc-400 mb-4">Mentor: <strong class="text-white">${m.name}</strong> (${m.branch}) · ${m.timings}</p>
+        <form onsubmit="submitBooking(event, '${m.name}')" class="space-y-3 text-xs">
+          <div>
+            <label class="block text-zinc-400 mb-1">Topic / Subject</label>
+            <input id="bookTopic" required value="${m.subjects[0]}" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-zinc-400 mb-1">Preferred Date</label>
+              <input id="bookDate" type="date" required value="2026-11-26" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Time Slot</label>
+              <input id="bookTime" type="time" required value="17:30" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white" />
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-limeAccent text-black font-semibold py-2.5 rounded-xl mt-2">Confirm Booking & Add Reminder</button>
+        </form>
+      `);
+    }
+
+    function submitBooking(e, mentorName) {
+      e.preventDefault();
+      const topic = document.getElementById('bookTopic').value;
+      pendingItems.unshift({
+        id: Date.now(), kind: "Session", title: topic,
+        sub: `Mentor: ${mentorName}`, status: "Pending"
+      });
+      calendarReminders.unshift({
+        id: Date.now() + 1, title: `1:1 Session: ${topic}`, date: "Thu, 26 Nov · 5:30 PM"
+      });
+      closeActionModal();
+      renderRightSidebar();
+      showToast(`Session requested with ${mentorName}!`);
+    }
+
+    function openRatingModal(mentorId) {
+      const m = mentorsData.find(x => x.id === mentorId);
+      openActionModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-white">Rate Completed Session</h3>
+          <button type="button" onclick="closeActionModal()" class="text-zinc-400 hover:text-white">✕</button>
+        </div>
+        <form onsubmit="submitRating(event, ${m.id})" class="space-y-3 text-xs">
+          ${['Clarity of explanation', 'Knowledge of the topic', 'Punctuality', 'Helpfulness'].map(metric => `
+            <div class="flex items-center justify-between bg-card p-3 rounded-xl border border-borderSubtle">
+              <span class="text-zinc-200">${metric}</span>
+              <select class="bg-surface border border-borderSubtle rounded-lg px-2 py-1 text-amberSoft font-bold">
+                <option>★★★★★ (5.0)</option>
+                <option selected>★★★★★ (4.8)</option>
+                <option>★★★★☆ (4.5)</option>
+              </select>
+            </div>
+          `).join('')}
+          <button type="submit" class="w-full bg-limeAccent text-black font-semibold py-2.5 rounded-xl mt-2">Submit Feedback</button>
+        </form>
+      `);
+    }
+
+    function submitRating(e, mentorId) {
+      e.preventDefault();
+      const m = mentorsData.find(x => x.id === mentorId);
+      m.sessions += 1;
+      closeActionModal();
+      renderMentors();
+      showToast(`Rating submitted for ${m.name}!`);
+    }
+
+    function toggleJoinGroup(groupId) {
+      const g = groupSessionsData.find(x => x.id === groupId);
+      if (g.joined) return;
+      g.joined = true;
+      g.seatsFilled += 1;
+      calendarReminders.unshift({
+        id: Date.now(), title: g.title, date: g.date
+      });
+      renderMentors();
+      renderRightSidebar();
+      showToast(`Joined "${g.title}"!`);
+    }
+
+    function claimResource(resId) {
+      const r = resourcesData.find(x => x.id === resId);
+      r.status = 'Requested';
+      pendingItems.unshift({
+        id: Date.now(), kind: `${r.mode} Item`, title: r.title,
+        sub: `From ${r.owner} (${r.deposit})`, status: "To Receive"
+      });
+      renderResources();
+      renderRightSidebar();
+      showToast(`Added "${r.title}" (${r.mode}) to Pending queue!`);
+    }
+
+    function fulfillNeed(needId) {
+      const n = studentNeedsData.find(x => x.id === needId);
+      n.fulfilled = true;
+      earnRewardPoints(8, 'Fulfilled Student Need');
+      renderResources();
+    }
+
+    function completePendingItem(id) {
+      pendingItems = pendingItems.filter(p => p.id !== id);
+      renderRightSidebar();
+      showToast('Marked as completed!');
+    }
+
+    function toggleWikiLike(id) {
+      const item = wikiData.find(w => w.id === id);
+      item.liked = !item.liked;
+      item.likes += item.liked ? 1 : -1;
+      renderWiki();
+    }
+
+    function promoteToGuide(id) {
+      const item = wikiData.find(w => w.id === id);
+      item.isGuide = true;
+      earnRewardPoints(10, 'Wiki Guide Conversion');
+      renderWiki();
+    }
+
+    function updatePointsDisplay() {
+      const ptsEl = document.getElementById('rewardPoints');
+      const sesEl = document.getElementById('rewardSessions');
+      const perEl = document.getElementById('personalPointsDisplay');
+      const tierEl = document.getElementById('mentorTierBadge');
+      if (ptsEl) ptsEl.textContent = mentorPoints;
+      if (sesEl) sesEl.textContent = mentorSessionsCount;
+      if (perEl) {
+        perEl.textContent = mentorPoints < 85
+          ? `${mentorPoints} Points · Moderation Penalty Applied`
+          : `${mentorPoints} Points · Clean Record`;
+      }
+      if (tierEl && mentorPoints >= 100) tierEl.textContent = 'Platinum';
+    }
+
+    function earnRewardPoints(pts, label) {
+      mentorPoints += pts;
+      mentorSessionsCount += 1;
+      updatePointsDisplay();
+      showToast(`+${pts} Points earned (${label})`);
+    }
+
+    function deductPenaltyPoints(pts, reason) {
+      mentorPoints = Math.max(0, mentorPoints - pts);
+      updatePointsDisplay();
+      showToast(`⚠️ Inappropriate language censored! -${pts} points (${reason})`, true);
+    }
+
+    function openCreateModal() {
+      openActionModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-white">Quick Campus Action</h3>
+          <button type="button" onclick="closeActionModal()" class="text-zinc-400 hover:text-white">✕</button>
+        </div>
+        <div class="grid grid-cols-1 gap-3">
+          <button type="button" onclick="openAddResourceModal('Borrow')" class="p-4 rounded-2xl bg-card hover:bg-cardHover border border-borderSubtle text-left transition">
+            <div class="font-display font-bold text-sm text-limeAccent">📦 + List Resource (Borrow / Rent / Sell / Donate)</div>
+          </button>
+          <button type="button" onclick="openAddNewsModal('AICTE Points')" class="p-4 rounded-2xl bg-card hover:bg-cardHover border border-borderSubtle text-left transition">
+            <div class="font-display font-bold text-sm text-emeraldSoft">📰 + Post Campus News / AICTE Event</div>
+          </button>
+          <button type="button" onclick="openRequestNeedModal()" class="p-4 rounded-2xl bg-card hover:bg-cardHover border border-borderSubtle text-left transition">
+            <div class="font-display font-bold text-sm text-amberSoft">🙋 Request Resource Need</div>
+          </button>
+          <button type="button" onclick="openAskQuestionModal()" class="p-4 rounded-2xl bg-card hover:bg-cardHover border border-borderSubtle text-left transition">
+            <div class="font-display font-bold text-sm text-indigoSoft">💬 + Ask Question on Campus Wiki</div>
+          </button>
+        </div>
+      `);
+    }
+
+    function openAddNewsModal(defaultCategory = 'AICTE Points') {
+      openActionModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-white">Post Campus News / Announcement</h3>
+          <button type="button" onclick="closeActionModal()" class="text-zinc-400 hover:text-white">✕</button>
+        </div>
+        <form onsubmit="submitNewNews(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="block text-zinc-400 mb-1">Event / Announcement Title</label>
+            <input id="newsTitleInput" required placeholder="e.g., Kalarava UI/UX Hackathon / Blood Donation Camp" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-zinc-400 mb-1">Announcement Category</label>
+              <select id="newsCatInput" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white">
+                <option value="AICTE Points" ${defaultCategory === 'AICTE Points' ? 'selected' : ''}>AICTE Points</option>
+                <option value="Main College Events" ${defaultCategory === 'Main College Events' ? 'selected' : ''}>Main College Events</option>
+                <option value="Club Events" ${defaultCategory === 'Club Events' ? 'selected' : ''}>Club Events</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Points / Tag Badge</label>
+              <input id="newsBadgeInput" required value="+10 AICTE Pts" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-zinc-400 mb-1">Date & Time</label>
+              <input id="newsDateInput" required value="Fri, 05 Dec · 10:00 AM" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white" />
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Venue</label>
+              <input id="newsVenueInput" required value="BSN Auditorium" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-1">Details</label>
+            <textarea id="newsDescInput" rows="2" required placeholder="Describe eligibility, registration link, or AICTE points criteria..." class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white"></textarea>
+          </div>
+          <button type="submit" class="w-full bg-limeAccent text-black font-semibold py-2.5 rounded-xl mt-2">Publish Announcement</button>
+        </form>
+      `);
+    }
+
+    function submitNewNews(e) {
+      e.preventDefault();
+      const title = document.getElementById('newsTitleInput').value;
+      const cat = document.getElementById('newsCatInput').value;
+      campusNewsData.unshift({
+        id: Date.now(),
+        category: cat,
+        branch: "ALL",
+        title: title,
+        description: document.getElementById('newsDescInput').value,
+        date: document.getElementById('newsDateInput').value,
+        venue: document.getElementById('newsVenueInput').value,
+        badge: document.getElementById('newsBadgeInput').value,
+        organizer: "Sachi Shetty · Student Coordinator"
+      });
+      studentNotifications.unshift({
+        id: Date.now() + 1,
+        text: `New ${cat} notice: "${title}"`,
+        time: "Just now"
+      });
+      closeActionModal();
+      switchTab('news');
+      showToast(`Posted under ${cat}!`);
+    }
+
+    function openAddResourceModal(defaultMode = 'Borrow') {
+      openActionModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-white">List Resource Item</h3>
+          <button type="button" onclick="closeActionModal()" class="text-zinc-400 hover:text-white">✕</button>
+        </div>
+        <form onsubmit="submitNewResource(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="block text-zinc-400 mb-1">Item Name</label>
+            <input id="resTitle" required placeholder="e.g., Scientific Calculator / Lab Manual / Arduino Kit" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-zinc-400 mb-1">Section (Borrow / Rent / Sell / Donate)</label>
+              <select id="resMode" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white">
+                <option value="Borrow" ${defaultMode === 'Borrow' ? 'selected' : ''}>Borrow (Free)</option>
+                <option value="Rent" ${defaultMode === 'Rent' ? 'selected' : ''}>Rent (Weekly)</option>
+                <option value="Sell" ${defaultMode === 'Sell' ? 'selected' : ''}>Sell (Price)</option>
+                <option value="Donate" ${defaultMode === 'Donate' ? 'selected' : ''}>Donate (Free Giveaway)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-zinc-400 mb-1">Branch</label>
+              <select id="resBranch" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white">
+                <option value="CSE">CSE</option>
+                <option value="ISE">ISE</option>
+                <option value="AIML">AIML</option>
+                <option value="ECE">ECE</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-1">Price / Terms</label>
+            <input id="resTerms" required placeholder="e.g., Free · 7 days OR ₹50/week OR ₹500" value="Free · USN Verified" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white" />
+          </div>
+          <button type="submit" class="w-full bg-limeAccent text-black font-semibold py-2.5 rounded-xl mt-2">Publish Item</button>
+        </form>
+      `);
+    }
+
+    function submitNewResource(e) {
+      e.preventDefault();
+      const chosenMode = document.getElementById('resMode').value;
+      resourcesData.unshift({
+        id: Date.now(),
+        title: document.getElementById('resTitle').value,
+        category: "Student Listed",
+        mode: chosenMode,
+        owner: "Sachi Shetty (1TD25CS253)",
+        branch: document.getElementById('resBranch').value,
+        status: "Available",
+        deposit: document.getElementById('resTerms').value
+      });
+      closeActionModal();
+      switchTab('resources');
+      showToast(`Listed in ${chosenMode} section!`);
+    }
+
+    function openRequestNeedModal() {
+      openActionModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-white">Request a Resource Need</h3>
+          <button type="button" onclick="closeActionModal()" class="text-zinc-400 hover:text-white">✕</button>
+        </div>
+        <form onsubmit="submitRequestNeed(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="block text-zinc-400 mb-1">What item do you need?</label>
+            <input id="needItemInput" required placeholder="e.g., Mini-Drafter for tomorrow's CAED lab" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-1">When & how (Borrow / Rent / Buy)?</label>
+            <input id="needWhenInput" required value="Needed by Tomorrow 9:00 AM (Borrow or Buy)" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white" />
+          </div>
+          <button type="submit" class="w-full bg-amberSoft text-black font-semibold py-2.5 rounded-xl mt-2">Post Need to Campus</button>
+        </form>
+      `);
+    }
+
+    function submitRequestNeed(e) {
+      e.preventDefault();
+      studentNeedsData.unshift({
+        id: Date.now(),
+        item: document.getElementById('needItemInput').value,
+        requester: "Sachi Shetty · 1TD25CS253",
+        neededBy: document.getElementById('needWhenInput').value,
+        fulfilled: false
+      });
+      closeActionModal();
+      switchTab('resources');
+      showToast('Resource need posted!');
+    }
+
+    function openAskQuestionModal() {
+      openActionModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-white">Ask Campus Wiki Question</h3>
+          <button type="button" onclick="closeActionModal()" class="text-zinc-400 hover:text-white">✕</button>
+        </div>
+        <p class="text-[11px] text-zinc-400 mb-3">Note: Inappropriate language is automatically censored and deducts 5 points.</p>
+        <form onsubmit="submitNewWiki(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="block text-zinc-400 mb-1">Question</label>
+            <input id="wikiQ" required placeholder="Ask your academic or campus question..." class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-1">Campus Location</label>
+            <select id="wikiLoc" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white">
+              <option value="Main Block">Main Academic Block</option>
+              <option value="Lab Block">CSE / Electronics Lab Block</option>
+              <option value="Library">Central Library</option>
+              <option value="Hostel">Yelahanka Hostel / PG</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-1">Details / Initial Answer</label>
+            <textarea id="wikiA" rows="3" required placeholder="Write details..." class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white"></textarea>
+          </div>
+          <button type="submit" class="w-full bg-limeAccent text-black font-semibold py-2.5 rounded-xl mt-2">Post to Campus Wiki</button>
+        </form>
+      `);
+    }
+
+    function submitNewWiki(e) {
+      e.preventDefault();
+      const qMod = sanitizeAndModerateText(document.getElementById('wikiQ').value);
+      const aMod = sanitizeAndModerateText(document.getElementById('wikiA').value);
+
+      wikiData.unshift({
+        id: Date.now(), isGuide: false, branch: "CSE",
+        location: document.getElementById('wikiLoc').value,
+        question: qMod.cleanText,
+        answer: aMod.cleanText,
+        author: "Sachi Shetty · 1TD25CS253", likes: 1, liked: true
+      });
+
+      closeActionModal();
+      switchTab('wiki');
+      if (qMod.flagged || aMod.flagged) {
+        deductPenaltyPoints(5, 'Profanity in Wiki post');
+      } else {
+        showToast('Question posted to Campus Wiki!');
+      }
+    }
+
+    function openReplyWikiModal(wikiId) {
+      const w = wikiData.find(x => x.id === wikiId);
+      openActionModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-white">Reply to Campus Wiki</h3>
+          <button type="button" onclick="closeActionModal()" class="text-zinc-400 hover:text-white">✕</button>
+        </div>
+        <p class="text-xs text-zinc-300 mb-3">"${w.question}"</p>
+        <form onsubmit="submitWikiReply(event, ${w.id})" class="space-y-3 text-xs">
+          <textarea id="wikiReplyText" rows="3" required placeholder="Write helpful answer (inappropriate words will be censored with -5 pts penalty)..." class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white"></textarea>
+          <button type="submit" class="w-full bg-limeAccent text-black font-semibold py-2.5 rounded-xl">Submit Reply</button>
+        </form>
+      `);
+    }
+
+    function submitWikiReply(e, wikiId) {
+      e.preventDefault();
+      const w = wikiData.find(x => x.id === wikiId);
+      const mod = sanitizeAndModerateText(document.getElementById('wikiReplyText').value);
+      w.answer += ` | Student Reply (Sachi): ${mod.cleanText}`;
+      studentNotifications.unshift({
+        id: Date.now(),
+        text: `New answer posted on "${w.question.slice(0, 42)}..."`,
+        time: "Just now"
+      });
+      closeActionModal();
+      renderWiki();
+      renderRightSidebar();
+      if (mod.flagged) {
+        deductPenaltyPoints(5, 'Inappropriate comment');
+      } else {
+        earnRewardPoints(3, 'Answered student question');
+      }
+    }
+
+    function openCreateGroupModal() {
+      openActionModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-white">Host Workshop / Study Group</h3>
+          <button type="button" onclick="closeActionModal()" class="text-zinc-400 hover:text-white">✕</button>
+        </div>
+        <form onsubmit="submitNewGroup(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="block text-zinc-400 mb-1">Session Title</label>
+            <input id="grpTitle" required placeholder="e.g., 3rd Sem DSA & C++ Study Group" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-1">Date & Location</label>
+            <input id="grpDate" required value="Mon, 30 Nov · 5:30 PM (Lab Block 2)" class="w-full bg-card border border-borderSubtle rounded-xl px-3 py-2 text-white" />
+          </div>
+          <button type="submit" class="w-full bg-limeAccent text-black font-semibold py-2.5 rounded-xl mt-2">Publish Session (+15 pts)</button>
+        </form>
+      `);
+    }
+
+    function submitNewGroup(e) {
+      e.preventDefault();
+      groupSessionsData.unshift({
+        id: Date.now(),
+        title: document.getElementById('grpTitle').value,
+        mentor: "Sachi Shetty (CSE)",
+        branch: "CSE",
+        date: document.getElementById('grpDate').value,
+        seatsFilled: 1,
+        seatsTotal: 10,
+        joined: true
+      });
+      closeActionModal();
+      switchTab('mentors');
+      earnRewardPoints(15, 'Study Group Created');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
